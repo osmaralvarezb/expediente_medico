@@ -26,5 +26,14 @@ export function createPacienteController({ pacienteService, auditoria }) {
       await auditoria?.registrar(req, 'CONSULTA_PACIENTE', { consulta: q.slice(0, 40) });
       res.json(pacientes);
     },
+
+    /** Ficha de identificación de un paciente (sin datos clínicos); la consulta queda en la bitácora. */
+    async obtener(req, res) {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Identificador de paciente inválido.');
+      const paciente = await pacienteService.obtener(id);
+      await auditoria?.registrar(req, 'CONSULTA_PACIENTE', { pacienteId: id, expediente: paciente.expediente });
+      res.json(paciente);
+    },
   };
 }

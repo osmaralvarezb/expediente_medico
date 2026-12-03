@@ -17,12 +17,18 @@ export function createPacienteRepository({ db }) {
 
     async buscar(q) {
       const { rows } = await db.query(
-        `SELECT id, expediente, curp, nombre, sexo, telefono FROM pacientes
+        `SELECT id, expediente, curp, nombre, sexo, telefono, creado_en FROM pacientes
          WHERE $1 = '' OR lower(nombre) LIKE '%' || lower($1) || '%' OR curp = upper($1) OR expediente = upper($1)
          ORDER BY nombre LIMIT 50`,
         [q],
       );
       return rows;
+    },
+
+    async obtener(id) {
+      const { rows } = await db.query(
+        'SELECT id, expediente, curp, nombre, sexo, telefono, creado_en FROM pacientes WHERE id = $1', [id]);
+      return rows[0] ?? null;
     },
   };
 }

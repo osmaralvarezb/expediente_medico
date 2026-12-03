@@ -26,7 +26,15 @@ export function createDatosClinicosController({ datosClinicos, auditoria }) {
   return {
     async leer(req, res) {
       const pacienteId = idDe(req);
-      const datos = await repo().leer(pacienteId);
+      let datos;
+      try {
+        datos = await repo().leer(pacienteId);
+      } catch (err) {
+        if (err.code !== 'INTEGRIDAD') throw err;
+        // Texto cifrado alterado fuera del sistema: no se devuelve nada y queda registrado (HU-04, NOM-024).
+        await auditoria?.registrar(req, 'ALERTA_INTEGRIDAD', { pacienteId });
+        throw new HttpError(422, 'Los datos clínicos de este paciente no pasaron la verificación de integridad y no se muestran.');
+      }
       if (!datos) throw new HttpError(404, 'Paciente no encontrado.');
       await auditoria?.registrar(req, 'CONSULTA_DATOS_CLINICOS', { pacienteId });
       res.json(datos);

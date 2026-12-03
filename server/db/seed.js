@@ -1,14 +1,17 @@
-// npm run db:seed · crea los usuarios de prueba del MVP con contraseña hasheada en Argon2id.
+// npm run db:seed · crea los usuarios de prueba del MVP con contraseña hasheada en Argon2id
+// y, si hay DATA_KEY, los pacientes de demostración con historial cifrado (ver pacientes-semilla.js).
 // La contraseña de prueba se toma de SEED_PASSWORD (.env); nunca se guarda en texto plano.
 import 'dotenv/config';
 import pg from 'pg';
 import { hashPassword } from '../src/security/password-hasher.js';
+import { createCryptoService } from '../src/security/crypto.service.js';
 import { USUARIOS_SEMILLA } from './usuarios-semilla.js';
+import { sembrarPacientes } from './pacientes-semilla.js';
 
 const password = process.env.SEED_PASSWORD;
-if (!password) throw new Error('Defina SEED_PASSWORD en .env');
-
-const usuarios = USUARIOS_SEMILLA;
+// Sin SEED_PASSWORD no se tocan las cuentas (conservan su contraseña actual); los pacientes sí se siembran.
+const usuarios = password ? USUARIOS_SEMILLA : [];
+if (!password) console.log('· sin SEED_PASSWORD: se omiten las cuentas de prueba y conservan su contraseña actual');
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL });
 await client.connect();
@@ -20,6 +23,12 @@ try {
       [username, cedula, nombre, role, await hashPassword(password)],
     );
     console.log(`✓ ${username}`);
+  }
+  if (process.env.DATA_KEY) {
+    const crypto = createCryptoService({ key: process.env.DATA_KEY });
+    for (const e of await sembrarPacientes(client, crypto)) console.log(`✓ paciente ${e}`);
+  } else {
+    console.log('· sin DATA_KEY: se omiten los pacientes de demostración (sus datos clínicos van cifrados)');
   }
 } finally {
   await client.end();
