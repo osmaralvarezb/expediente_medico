@@ -34,7 +34,9 @@ export function createCryptoService({ key } = {}) {
         decipher.setAuthTag(tag);
         return Buffer.concat([decipher.update(cifrado), decipher.final()]).toString('utf8');
       } catch {
-        throw new Error('No se pudo autenticar el dato cifrado: falla de integridad');
+        const error = new Error('No se pudo autenticar el dato cifrado: falla de integridad');
+        error.code = 'INTEGRIDAD'; // el Controller lo distingue de un error interno
+        throw error;
       }
     },
   };

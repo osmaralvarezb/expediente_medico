@@ -10,6 +10,8 @@ import { requireAuth, requirePermission } from './middleware/auth.js';
 import { loginRateLimiter } from './middleware/login-rate-limiter.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
+// Interfaz IanaMed: la del servidor reutiliza los estilos, el logo y los módulos puros (RBAC, CURP) del MVP.
+const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 
 /**
  * Fábrica de la aplicación Express. Recibe sus dependencias (db, services) para poder
@@ -23,6 +25,9 @@ export function createApp({ db, pacienteService, authService, auditoria, tokens,
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
   app.use(express.static(PUBLIC_DIR));
+  app.use('/css', express.static(`${RAIZ}css`));
+  app.use('/assets', express.static(`${RAIZ}assets`));
+  app.use('/js', express.static(`${RAIZ}js`));
 
   const health = createHealthController({ db });
   const pacientes = createPacienteController({ pacienteService, auditoria });
@@ -37,6 +42,7 @@ export function createApp({ db, pacienteService, authService, auditoria, tokens,
   app.get('/api/auth/me', sesion, (req, res) => res.json({ usuario: { id: req.user.sub, username: req.user.username, role: req.user.role } }));
   app.get('/api/pacientes', sesion, permiso('patients:read'), pacientes.buscar);
   app.post('/api/pacientes', sesion, permiso('patients:create'), pacientes.crear);
+  app.get('/api/pacientes/:id', sesion, permiso('patients:read'), pacientes.obtener);
   // HU-04: datos clínicos cifrados en reposo; solo roles con clinical:read / clinical:write.
   app.get('/api/pacientes/:id/clinicos', sesion, permiso('clinical:read'), clinicos.leer);
   app.put('/api/pacientes/:id/clinicos', sesion, permiso('clinical:write'), clinicos.guardar);

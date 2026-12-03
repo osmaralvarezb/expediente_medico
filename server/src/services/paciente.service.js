@@ -15,5 +15,11 @@ export function createPacienteService({ repo }) {
     async buscar(q) {
       return repo.buscar(String(q ?? '').trim());
     },
+
+    async obtener(id) {
+      const paciente = await repo.obtener(id);
+      if (!paciente) throw new HttpError(404, 'Paciente no encontrado.');
+      return paciente;
+    },
   };
 }

@@ -91,7 +91,7 @@ docker compose up -d          # PostgreSQL 16 en localhost:POSTGRES_PORT (5432 p
 docker compose ps             # esperar a que el servicio db diga "healthy"
 npm install
 npm run db:migrate            # aplica 001_init.sql y 002_cifrado_enfermeria.sql; una 2.ª corrida no aplica nada
-npm run db:seed               # usuarios de prueba con hash Argon2id (contraseña = SEED_PASSWORD)
+npm run db:seed               # usuarios de prueba (Argon2id, contraseña = SEED_PASSWORD) y 5 pacientes demo con historial cifrado (requiere DATA_KEY); Roberto Méndez Luna trae los antecedentes alterados a propósito para demostrar la alerta de integridad
 npm run api                   # http://localhost:3000 (interfaz mínima y /api/*)
 ```
 
